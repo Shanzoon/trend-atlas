@@ -1,7 +1,8 @@
 import { siteConfig as templateConfig } from "./site.config.js?v=20260912-cards-home1";
 import { siteConfig as ownerConfig } from "./site.config.owner.js?v=20260912-cards-home1";
 
-const isOwnerHost = (hostname) => hostname === "me.shanzoon.art"
+const isOwnerHost = (hostname) => hostname === "shanzoon.com"
+  || hostname === "me.shanzoon.art"
   || hostname === "trend-atlas.pages.dev"
   || hostname.endsWith(".trend-atlas.pages.dev");
 const browserProfile = typeof location === "undefined"

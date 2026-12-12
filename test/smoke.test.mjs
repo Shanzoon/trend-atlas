@@ -517,7 +517,7 @@ describe("home page", () => {
     assert.equal((html.match(/class="folder-portal"/g) || []).length, 4);
     assert.equal((html.match(/data-project-sheet/g) || []).length, 3);
     assert.ok(html.includes(`<script type="module" src="/app.js?v=${ASSET_VERSION}">`), "expected versioned /app.js module entry");
-    if (process.env.SITE_PROFILE !== "owner") assert.ok(!html.includes("media.shanzoon.art"), "starter HTML must not request owner media");
+    if (process.env.SITE_PROFILE !== "owner") assert.doesNotMatch(html, /media\.shanzoon\.(?:art|com)/, "starter HTML must not request owner media");
     assert.ok(html.includes('id="siteLogo"'), "expected a configurable logo slot");
     assert.match(html, /<img alt="" loading="lazy" decoding="async"\s*\/?>/, "collection images should remain lazy-loaded");
     assert.ok(html.includes('id="collectionMore"'), "expected a manual archive pagination control");

@@ -2,7 +2,7 @@ import { categoryDefinitions, categoryFor } from "./categories.js?v=20260912-car
 import { elements } from "./elements.js?v=20260912-cards-home1";
 import { jumpToHomeScene, scheduleStoryUpdate } from "./home.js?v=20260912-cards-home1";
 import { siteConfig } from "./site.js?v=20260912-cards-home1";
-import { itemsForScope, nextCollectionPageEnd, state } from "./state.js?v=20260912-cards-home1";
+import { detailItemForSource, itemsForScope, nextCollectionPageEnd, state } from "./state.js?v=20260912-cards-home1";
 import { renderThumbHash } from "./thumbhash.js?v=20260912-cards-home1";
 import { hashString, stableDateKey } from "./utils.js?v=20260912-cards-home1";
 
@@ -859,8 +859,9 @@ export function routeFromHash() {
   if (detailMatch) {
     const scope = safeDecode(detailMatch[1]);
     const src = safeDecode(detailMatch[2]);
-    const item = state.allItems.find((candidate) => candidate.src === src);
-    if (item && itemsForScope(scope).some((candidate) => candidate.src === src)) {
+    const item = detailItemForSource(itemsForScope(scope), src,
+      siteConfig.archive.legacyMediaOrigin, siteConfig.publishing?.mediaOrigin);
+    if (item) {
       navigateToDetail(item, scope, false);
       return;
     }
