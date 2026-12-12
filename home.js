@@ -1,10 +1,10 @@
-import { categoryFor } from "./categories.js?v=20260912-cards-home1";
-import { setHolographicVisibility } from "./holographic.js?v=20260912-cards-home1";
-import { elements } from "./elements.js?v=20260912-cards-home1";
-import { mobileLayout, reduceMotion } from "./media.js?v=20260912-cards-home1";
-import { itemsForScope, state } from "./state.js?v=20260912-cards-home1";
-import { archiveTimeline, offsetForProgressWithHolds, progressWithHolds, scrollCueOpacity, systemsTimeline } from "./timelines.js?v=20260912-cards-home1";
-import { clamp, clearMotionStyles, lerp, setButtonInteractive, setContainerInteractive, smoothstep } from "./utils.js?v=20260912-cards-home1";
+import { categoryFor } from "./categories.js?v=20261212-domain-migration";
+import { setHolographicVisibility } from "./holographic.js?v=20261212-domain-migration";
+import { elements } from "./elements.js?v=20261212-domain-migration";
+import { mobileLayout, reduceMotion } from "./media.js?v=20261212-domain-migration";
+import { itemsForScope, state } from "./state.js?v=20261212-domain-migration";
+import { archiveTimeline, offsetForProgressWithHolds, progressWithHolds, scrollCueOpacity, systemsTimeline } from "./timelines.js?v=20261212-domain-migration";
+import { clamp, clearMotionStyles, lerp, setButtonInteractive, setContainerInteractive, smoothstep } from "./utils.js?v=20261212-domain-migration";
 
 const ARCHIVE_STAGE_SCALE = 0.84;
 

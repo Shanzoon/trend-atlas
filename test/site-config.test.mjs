@@ -49,6 +49,7 @@ describe("site configuration", () => {
 
   it("recognizes the production and branch-preview owner hosts", async () => {
     const source = await readFile(path.join(appRoot, "site-profile.js"), "utf8");
+    assert.match(source, /hostname === "shanzoon\.com"/);
     assert.match(source, /hostname === "me\.shanzoon\.art"/);
     assert.match(source, /hostname\.endsWith\("\.trend-atlas\.pages\.dev"\)/);
   });

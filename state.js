@@ -22,6 +22,16 @@ export const state = {
   staticMotionApplied: false,
 };
 
+// A legacy owner link carries a complete media URL, not a unique image ID.
+export function detailItemForSource(items, src, legacyOrigin, mediaOrigin) {
+  if (typeof src !== "string") return undefined;
+  const exact = items.find((item) => item.src === src);
+  if (exact || !legacyOrigin || !mediaOrigin || !src.startsWith(`${legacyOrigin}/`)) return exact;
+  // Preserve the stored object path byte for byte, including any URL escaping.
+  const migratedSrc = mediaOrigin + src.slice(legacyOrigin.length);
+  return items.find((item) => item.src === migratedSrc);
+}
+
 export function nextCollectionPageEnd(renderedCount, totalCount) {
   return Math.min(renderedCount + COLLECTION_PAGE_SIZE, totalCount);
 }

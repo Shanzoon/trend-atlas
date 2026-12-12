@@ -1,10 +1,10 @@
-import { categoryDefinitions, categoryFor } from "./categories.js?v=20260912-cards-home1";
-import { elements } from "./elements.js?v=20260912-cards-home1";
-import { jumpToHomeScene, scheduleStoryUpdate } from "./home.js?v=20260912-cards-home1";
-import { siteConfig } from "./site.js?v=20260912-cards-home1";
-import { itemsForScope, nextCollectionPageEnd, state } from "./state.js?v=20260912-cards-home1";
-import { renderThumbHash } from "./thumbhash.js?v=20260912-cards-home1";
-import { hashString, stableDateKey } from "./utils.js?v=20260912-cards-home1";
+import { categoryDefinitions, categoryFor } from "./categories.js?v=20261212-domain-migration";
+import { elements } from "./elements.js?v=20261212-domain-migration";
+import { jumpToHomeScene, scheduleStoryUpdate } from "./home.js?v=20261212-domain-migration";
+import { siteConfig } from "./site.js?v=20261212-domain-migration";
+import { detailItemForSource, itemsForScope, nextCollectionPageEnd, state } from "./state.js?v=20261212-domain-migration";
+import { renderThumbHash } from "./thumbhash.js?v=20261212-domain-migration";
+import { hashString, stableDateKey } from "./utils.js?v=20261212-domain-migration";
 
 let dailyDeck = [];
 const dailyLayers = [elements.dailyImage, elements.dailyImageIncoming];
@@ -859,8 +859,9 @@ export function routeFromHash() {
   if (detailMatch) {
     const scope = safeDecode(detailMatch[1]);
     const src = safeDecode(detailMatch[2]);
-    const item = state.allItems.find((candidate) => candidate.src === src);
-    if (item && itemsForScope(scope).some((candidate) => candidate.src === src)) {
+    const item = detailItemForSource(itemsForScope(scope), src,
+      siteConfig.archive.legacyMediaOrigin, siteConfig.publishing?.mediaOrigin);
+    if (item) {
       navigateToDetail(item, scope, false);
       return;
     }
