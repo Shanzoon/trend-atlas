@@ -1,5 +1,5 @@
-import { siteConfig as templateConfig } from "./site.config.js?v=20260912-cards-home1";
-import { siteConfig as ownerConfig } from "./site.config.owner.js?v=20260912-cards-home1";
+import { siteConfig as templateConfig } from "./site.config.js?v=20261212-domain-migration";
+import { siteConfig as ownerConfig } from "./site.config.owner.js?v=20261212-domain-migration";
 
 const isOwnerHost = (hostname) => hostname === "shanzoon.com"
   || hostname === "me.shanzoon.art"
