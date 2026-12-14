@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { siteConfig } from "../site-profile.js";
+import { siteConfig, siteProfile } from "../site-profile.js";
 import { renderSiteHtml } from "./render-site.mjs";
 
 const appRoot = fileURLToPath(new URL("../", import.meta.url));
@@ -19,7 +19,9 @@ function localResource(reference) {
   return file;
 }
 
-export async function buildSite(config = siteConfig, outputDir = path.join(appRoot, "dist")) {
+export async function buildSite(config = siteConfig, outputDir = path.join(appRoot, "dist"), {
+  includeRadio = config === siteConfig && siteProfile === "owner",
+} = {}) {
   outputDir = path.resolve(outputDir);
   if (outputDir !== path.join(appRoot, "dist") && (
     outputDir === path.resolve(appRoot)
@@ -29,6 +31,15 @@ export async function buildSite(config = siteConfig, outputDir = path.join(appRo
   const html = renderSiteHtml(await readFile(path.join(appRoot, "brand.html"), "utf8"), config);
   const files = new Set((await readdir(appRoot)).filter((file) => /\.(js|css)$/.test(file)));
   files.add("_headers");
+  if (includeRadio) {
+    const snapshot = await readFile(path.join(appRoot, "scripts/radio-files.txt"), "utf8");
+    for (const file of snapshot.trim().split("\n")) {
+      if (!/^radio\/(?:[a-z0-9_-]+\/)*[a-z0-9._-]+\.(?:html|js|css|webp|svg|wav|ttf|txt|glb)$/i.test(file)) {
+        throw new Error(`Invalid radio public asset: ${file}`);
+      }
+      files.add(file);
+    }
+  }
   if (config.holographic === true) {
     for (const file of ["gallery.js", "card-scene.js", "css-card.js", "shaders.js", "vendor.js", "credits.html", "LICENSE-three.txt", "LICENSE-RuiC.txt"]) files.add(`holographic/${file}`);
     for (const id of ["redline", "telemetry", "synth"]) {
