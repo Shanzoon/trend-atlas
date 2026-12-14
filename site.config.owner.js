@@ -45,7 +45,7 @@ export const siteConfig = {
     {
       title: "Loomicc",
       summary: "把生图、筛选、提示词与视觉资产管理收进一个本地工作台。",
-      image: { src: "https://media.shanzoon.com/site-assets/project-loomicc-card-v2.webp", width: 1536, height: 1024, alt: "Loomicc 图片生成与视觉资产管理工作台，展示结构化提示词、图片资产库和生成元信息" },
+      image: { src: "/assets/loomicc-workbench-v026.jpg", width: 1440, height: 940, alt: "Loomicc 实际工作台：左侧会话，中间是四张示例结果，底部输入框已恢复原提示词" },
       link: { href: "/loomicc.html", label: "查看项目案例" },
     },
   ],

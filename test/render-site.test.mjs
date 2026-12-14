@@ -109,7 +109,17 @@ describe("static production build", () => {
         const featureAssets = config.archive.homeFeature
           ? [config.archive.homeFeature.src, config.archive.homeFeature.smallSrc].map((asset) => path.basename(asset))
           : [];
-        assert.ok(assets.every((file) => file.endsWith(".svg") || featureAssets.includes(file)), "only configured first-screen art may be published");
+        const projectAssets = config.projects
+          .map(({ image }) => image.src)
+          .filter((src) => src.startsWith("/assets/"))
+          .map((src) => path.basename(src));
+        assert.ok(assets.every((file) => file.endsWith(".svg") || featureAssets.includes(file) || projectAssets.includes(file)), "only configured public art may be published");
+        if (config.projects.some(({ link }) => link?.href === "/loomicc.html")) {
+          const { document: casePage } = parseHTML(await readFile(path.join(output, "loomicc.html"), "utf8"));
+          const screenshot = casePage.querySelector(".board img").getAttribute("src");
+          assert.equal(screenshot, config.projects.find(({ link }) => link?.href === "/loomicc.html").image.src);
+          assert.ok((await readFile(path.join(output, screenshot.slice(1)))).length > 0);
+        }
         assert.equal(document.querySelectorAll('link[rel="stylesheet"]').length, 1);
         assert.match(document.querySelector('link[rel="stylesheet"]').getAttribute("href"), /^\/home-[a-f0-9]{12}\.css$/);
         const script = document.querySelector('script[type="module"]').getAttribute("src");
