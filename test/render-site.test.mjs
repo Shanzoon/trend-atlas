@@ -81,7 +81,7 @@ describe("static production build", () => {
     const root = await mkdtemp(path.join(tmpdir(), "trend-atlas-build-"));
     try {
       for (const config of [owner, fork]) {
-        const output = await buildSite(config, path.join(root, "dist"));
+        const output = await buildSite(config, path.join(root, "dist"), { includeRadio: config === owner });
         const html = await readFile(path.join(output, "index.html"), "utf8");
         assert.equal(html, await readFile(path.join(output, "brand.html"), "utf8"));
         const { document } = parseHTML(html);
@@ -93,6 +93,13 @@ describe("static production build", () => {
         }
         await readFile(path.join(output, config.archive.manifestPath));
         const names = await readdir(output);
+        if (config === owner) {
+          const radio = await readFile(path.join(output, "radio/index.html"), "utf8");
+          assert.match(radio, /BACKYARD FM/);
+          assert.doesNotMatch(html, /href=["'](?:\.\/|\/)radio\//);
+          const voice = await readFile(path.join(output, "radio/assets/live/welcome-1.wav"));
+          assert.equal(voice.subarray(0, 4).toString(), "RIFF");
+        } else assert.ok(!names.includes("radio"), "forks must not publish the owner radio");
         for (const privateFile of ["server.mjs", "node_modules", "scripts", ".env", ".wrangler", "package.json"]) assert.ok(!names.includes(privateFile));
         const assets = await readdir(path.join(output, "assets"));
         assert.ok(assets.every((file) => file.endsWith(".svg")), "unreferenced local source PNGs must not be published");

@@ -164,3 +164,7 @@ npm run check
 ## License
 
 [MIT](LICENSE)
+
+### 后院地下电台（个人部署）
+
+`/radio/` 是已公开的后院地下电台 v7 的静态快照，来源提交 `2593bab0e933da8cfcdcc46be10a5dbe66aec62a`。作品集构建只复制 `scripts/radio-files.txt` 指定的发布文件，仅用于 owner 构建；首页不加载电台资源。更新时在原电台源码锁定依赖并运行 `npm run build`，替换静态快照，保留第三方许可并刷新清单。验证三个角色频道可以播放、画面载入后再发布。
