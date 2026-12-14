@@ -14,11 +14,10 @@ function measureMotionLayout() {
   const storyDistance = Math.max(1, elements.story.offsetHeight - innerHeight);
   const holdDistance = innerHeight * 0.35;
   const holographicHold = elements.holoGallery.hidden ? 0 : innerHeight * 1.8;
-  const systemsHoldDistances = [
-    [0.30, innerHeight * 0.30],
-    [0.61, innerHeight * 0.30],
-    [0.89, innerHeight * 0.20],
-  ];
+  const holdsByProject = [[0.30, 0.30], [0.61, 0.30], [0.89, 0.20]];
+  const systemsHoldDistances = holdsByProject
+    .slice(0, elements.projectSheets.length)
+    .map(([progress, distance]) => [progress, innerHeight * distance]);
   const systemsHoldDistance = systemsHoldDistances.reduce((total, [, distance]) => total + distance, 0);
   const archiveAnchorY = elements.stage.offsetTop
     + elements.stage.offsetHeight * (1 - ARCHIVE_STAGE_SCALE) / 2
@@ -39,8 +38,10 @@ function measureMotionLayout() {
 }
 
 function hydrateFolderPreviews() {
-  if (!state.archiveReady || state.folderPreviewsHydrated) return;
-  state.folderPreviewsHydrated = true;
+  if ((!state.archiveReady && !state.archiveOnDemand) || state.folderPreviewsHydrated
+      || (state.folderCoversHydrated && !state.archiveReady)) return;
+  state.folderCoversHydrated = true;
+  state.folderPreviewsHydrated = state.archiveReady;
   elements.portalButtons.forEach((button) => {
     const definition = categoryFor(button.dataset.category);
     const categoryItems = itemsForScope(definition.id);
@@ -138,7 +139,7 @@ function updateSystemsStory(staticStory, metrics, titleProgress = 0, handoffY = 
   elements.systemsBridge.style.filter = `blur(${lerp(5, 0, bridgeEntry).toFixed(2)}px)`;
   elements.systemsBridge.style.transform = `translateX(-50%) translateY(${(handoffY - deckTop - elements.systemsBridge.offsetTop).toFixed(1)}px)`;
 
-  const starts = systemsTimeline.projectStarts;
+  const starts = systemsTimeline.projectStarts.slice(0, elements.projectSheets.length);
   elements.projectSheets.forEach((sheet, index) => {
     const entryDuration = 0.12;
     const timelineEntry = smoothstep(starts[index], starts[index] + entryDuration, progress);
@@ -191,15 +192,16 @@ function updateStory() {
   if (state.page !== "home") return;
 
   const staticStory = mobileLayout.matches || reduceMotion.matches;
-  const archiveActionReady = state.archiveReady || state.archiveLoadState === "error";
+  const archiveCanOpen = state.archiveOnDemand || state.archiveReady;
+  const archiveActionReady = archiveCanOpen || state.archiveLoadState === "error";
 
   if (staticStory) {
     if (!state.folderPreviewsHydrated && scrollY - elements.story.offsetTop > innerHeight * 0.42) hydrateFolderPreviews();
     if (state.staticMotionApplied) return;
     updateSystemsStory(true);
     elements.stage.style.setProperty("--stage-scale", "1");
-    elements.portalButtons.forEach((button) => setButtonInteractive(button, state.archiveReady));
-    elements.portals.classList.toggle("is-ready", state.archiveReady);
+    elements.portalButtons.forEach((button) => setButtonInteractive(button, archiveCanOpen));
+    elements.portals.classList.toggle("is-ready", archiveCanOpen);
     setButtonInteractive(elements.archiveAll, archiveActionReady);
     elements.archiveAll.classList.toggle("is-ready", archiveActionReady);
     state.staticMotionApplied = true;
@@ -222,7 +224,7 @@ function updateStory() {
   const bridgeFinalViewportY = elements.systemsBridge.offsetTop;
   const handoffY = lerp(metrics.archiveTitleAnchorY, bridgeFinalViewportY, titleProgress);
   updateSystemsStory(false, metrics, titleProgress, handoffY);
-  if (state.archiveReady && progress > 0.24) hydrateFolderPreviews();
+  if (archiveCanOpen && progress > 0.24 && progress < 0.94) hydrateFolderPreviews();
 
   const gather = smoothstep(...archiveTimeline.gather, progress);
   const folders = smoothstep(...archiveTimeline.folders, progress);
@@ -259,7 +261,7 @@ function updateStory() {
   elements.portalButtons.forEach((button, index) => {
     const local = smoothstep(0.08 * index, 0.6 + 0.07 * index, folders);
     const compositeOpacity = folderOpacity * local;
-    const interactive = state.archiveReady && interactiveOpacity * local > 0.3;
+    const interactive = archiveCanOpen && interactiveOpacity * local > 0.3;
     const gatheredCenter = metrics.portalsWidth * (0.5 + gatheredOffsets[index]);
     const gatherX = (gatheredCenter - metrics.portalOffsets[index]) * handoff;
     const gatherY = lerp(0, -52, handoff);
@@ -323,8 +325,13 @@ export function jumpToHomeScene(scene) {
   }
 
   if (mobileLayout.matches || reduceMotion.matches) {
-    const target = scene === "products" ? elements.projectSheets[0] : elements.systemsContact;
-    const focusTarget = scene === "products" ? elements.projectTitles[0] : elements.systemsContactLinks[0];
+    const singleProject = elements.projectSheets.length === 1;
+    const target = scene === "products"
+      ? (singleProject ? elements.systemsStory : elements.projectSheets[0])
+      : elements.systemsContact;
+    const focusTarget = scene === "products"
+      ? (singleProject ? elements.systemsTitle : elements.projectTitles[0])
+      : elements.systemsContactLinks[0];
     target?.scrollIntoView({ behavior, block: scene === "products" ? "start" : "center" });
     focusAfterSceneJump(focusTarget, behavior);
     return;

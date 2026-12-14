@@ -19,7 +19,13 @@ export function validateSiteConfig(config = siteConfig) {
   ["kicker", "name", "role"].forEach((key) => requireString(config.hero?.[key], `hero.${key}`));
   requireString(config.archive?.manifestPath, "archive.manifestPath");
   requireString(config.archive?.title, "archive.title");
+  if (config.archive.homeFeature) {
+    for (const key of ["src", "smallSrc", "originalSrc", "title"]) {
+      requireString(config.archive.homeFeature[key], `archive.homeFeature.${key}`);
+    }
+  }
   requireString(config.systems?.title, "systems.title");
+  if (config.systems.navLabel !== undefined) requireString(config.systems.navLabel, "systems.navLabel");
 
   for (const [path, lines] of [["hero.introduction", config.hero?.introduction], ["archive.introduction", config.archive?.introduction], ["systems.introduction", config.systems?.introduction]]) {
     if (!Array.isArray(lines) || lines.length !== 2) throw new Error(`${path} 必须包含两行文本`);
@@ -36,7 +42,9 @@ export function validateSiteConfig(config = siteConfig) {
     }
   });
 
-  if (!Array.isArray(config.projects) || config.projects.length !== 3) throw new Error("projects 必须保留 3 个项目");
+  if (!Array.isArray(config.projects) || config.projects.length < 1 || config.projects.length > 3) {
+    throw new Error("projects 必须包含 1–3 个项目");
+  }
   config.projects.forEach((project, index) => {
     requireString(project?.title, `projects[${index}].title`);
     requireString(project?.summary, `projects[${index}].summary`);
@@ -78,6 +86,10 @@ function configureProject(sheet, project) {
   availability.hidden = Boolean(project.link);
   if (project.link) {
     link.href = project.link.href;
+    if (project.link.href.startsWith("/") && !project.link.href.startsWith("//")) {
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+    }
     link.firstChild.textContent = `${project.link.label} `;
   } else {
     availability.textContent = project.availability;
@@ -110,11 +122,24 @@ export function applySiteConfig(config = siteConfig, document = globalThis.docum
   document.querySelector("#archiveIdentity").textContent = config.archive.title;
   setTwoLineCopy(document.querySelector("#archiveIntroduction"), config.archive.introduction);
   const dailyCategory = config.archive.categories[0];
+  if (config.archive.homeFeature) {
+    const { src, smallSrc } = config.archive.homeFeature;
+    const image = document.querySelector("#dailyImage");
+    image.setAttribute("sizes", "(max-width: 760px) calc(100vw - 40px), 48vw");
+    image.setAttribute("srcset", `${smallSrc} 560w, ${src} 960w`);
+    image.setAttribute("src", src);
+    image.setAttribute("fetchpriority", "high");
+    image.classList.add("is-active");
+    document.querySelector("#homeStatus").textContent = "";
+  }
   document.querySelector("#dailyImageWrap").setAttribute("aria-label", `当前 ${dailyCategory.label} 精选，点击换一张`);
   document.querySelector("#dailyRefresh").setAttribute("aria-label", `随机换一张 ${dailyCategory.label} 图像`);
   document.querySelector(".daily-caption span:first-child").textContent = `${dailyCategory.label.toUpperCase()} PICK`;
   document.querySelector("#systemsTitle").textContent = config.systems.title;
-  document.querySelector("#quickIndexProducts").setAttribute("aria-label", `跳到 ${config.systems.title}`);
+  const projectNav = document.querySelector("#quickIndexProducts");
+  if (config.systems.navLabel) projectNav.textContent = config.systems.navLabel;
+  projectNav.setAttribute("aria-label", `跳到 ${config.systems.navLabel ?? config.systems.title}`);
+  document.querySelector("#systemsStory").dataset.projectCount = String(config.projects.length);
   setTwoLineCopy(document.querySelector("#systemsIntroduction"), config.systems.introduction);
 
   document.querySelectorAll(".folder-portal").forEach((button, index) => {
@@ -124,7 +149,11 @@ export function applySiteConfig(config = siteConfig, document = globalThis.docum
     button.querySelector(".folder-label").textContent = category.label.toUpperCase();
   });
 
-  document.querySelectorAll("[data-project-sheet]").forEach((sheet, index) => configureProject(sheet, config.projects[index]));
+  document.querySelectorAll("[data-project-sheet]").forEach((sheet, index) => {
+    const project = config.projects[index];
+    if (project) configureProject(sheet, project);
+    else sheet.remove();
+  });
   document.querySelectorAll("#systemsContact a").forEach((link, index) => {
     const contact = config.contacts[index];
     link.href = contact.href;

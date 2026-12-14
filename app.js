@@ -33,7 +33,7 @@ function setArchiveLoadState(loadState, showDelayedLoading = false) {
   state.archiveReady = loadState === "ready";
 
   const retryAvailable = loadState === "error";
-  const archiveAvailable = loadState === "ready" || retryAvailable;
+  const archiveAvailable = state.archiveOnDemand || loadState === "ready" || retryAvailable;
   const showingLoading = loadState === "loading" && showDelayedLoading;
   elements.archiveAll.textContent = retryAvailable
     ? "RETRY ARCHIVE"
@@ -55,6 +55,10 @@ function setArchiveLoadState(loadState, showDelayedLoading = false) {
   invalidateMotionLayout();
 }
 
+function isArchiveHash() {
+  return /^#(?:archive|detail|gallery)(?:\/|$)/.test(location.hash);
+}
+
 function loadArchive() {
   if (!loadArchiveManifest) return Promise.resolve();
   if (archiveLoadPromise) return archiveLoadPromise;
@@ -72,7 +76,7 @@ function loadArchive() {
       state.allItems = items;
       cancelArchiveLoadingFeedback();
       setArchiveLoadState("ready");
-      routeFromHash();
+      if (isArchiveHash() || !state.archiveOnDemand) routeFromHash();
     } catch (error) {
       cancelArchiveLoadingFeedback();
       setArchiveLoadState("error");
@@ -91,14 +95,15 @@ function leaveDetail() {
   else navigateHome(true, true);
 }
 
-elements.archiveAll.addEventListener("click", () => {
-  if (state.archiveLoadState === "error") loadArchive();
-  else if (state.archiveReady) navigateToArchive("all");
-});
+async function openArchive(scope = "all") {
+  const startHash = location.hash;
+  if (!state.archiveReady) await loadArchive();
+  if (state.archiveReady && startHash === location.hash && state.page === "home") navigateToArchive(scope);
+}
+elements.archiveAll.addEventListener("click", () => openArchive("all"));
 elements.quickIndexArchive.addEventListener("click", (event) => {
   event.preventDefault();
-  if (state.archiveLoadState === "error") loadArchive();
-  else if (state.archiveReady) navigateToArchive("all");
+  openArchive("all");
 });
 elements.quickIndexProducts.addEventListener("click", (event) => {
   event.preventDefault();
@@ -126,14 +131,18 @@ elements.homeLink.addEventListener("click", (event) => {
   event.preventDefault();
   navigateHome();
 });
-elements.dailyImageWrap.addEventListener("click", switchDailyItem);
+async function switchDailyWhenReady() {
+  if (!state.archiveReady) await loadArchive();
+  if (state.archiveReady && state.page === "home") switchDailyItem();
+}
+elements.dailyImageWrap.addEventListener("click", switchDailyWhenReady);
 elements.dailyImageWrap.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
-    switchDailyItem();
+    switchDailyWhenReady();
   }
 });
-elements.dailyRefresh.addEventListener("click", switchDailyItem);
+elements.dailyRefresh.addEventListener("click", switchDailyWhenReady);
 elements.detailPrevious.addEventListener("click", () => moveDetail(-1));
 elements.detailNext.addEventListener("click", () => moveDetail(1));
 elements.detailRetry.addEventListener("click", retryDetailImage);
@@ -202,17 +211,35 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("scroll", scheduleStoryUpdate, { passive: true });
 window.addEventListener("resize", invalidateMotionLayout);
-window.addEventListener("popstate", routeFromHash);
+window.addEventListener("popstate", () => {
+  if (isArchiveHash() && !state.archiveReady) loadArchive();
+  else routeFromHash();
+});
 reduceMotion.addEventListener("change", invalidateMotionLayout);
 mobileLayout.addEventListener("change", invalidateMotionLayout);
 
 async function initialize() {
   if (configurationError) return;
-  hydrateFolderCovers();
-  initCollectionFilters();
-  if (location.hash === "#cards") jumpToHomeScene("cards");
+  const feature = siteConfig.archive.homeFeature;
+  state.archiveOnDemand = Boolean(feature);
   loadArchiveManifest = createArchiveLoader({ path: siteConfig.archive.manifestPath });
-  await loadArchive();
+  hydrateFolderCovers(openArchive);
+  initCollectionFilters();
+  if (feature) {
+    state.dailyItem = {
+      title: feature.title,
+      categoryLabel: siteConfig.archive.categories[0].label,
+      src: feature.originalSrc,
+    };
+    setArchiveLoadState("idle");
+    for (const button of elements.portalButtons) {
+      button.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse" && !state.archiveReady && state.archiveLoadState === "idle") loadArchive();
+      });
+    }
+  }
+  if (location.hash === "#cards") jumpToHomeScene("cards");
+  if (!feature || isArchiveHash()) await loadArchive();
 }
 
 scheduleStoryUpdate();

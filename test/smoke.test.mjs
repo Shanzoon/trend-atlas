@@ -178,9 +178,9 @@ describe("archive navigation contract", () => {
     const folderHydration = views.slice(views.indexOf("export function hydrateFolderCovers"), views.indexOf("export function renderDailyItem"));
     const archiveNavigation = views.slice(views.indexOf("export function navigateToArchive"), views.indexOf("function navigateToDetail"));
 
-    assert.match(folderHydration, /navigateToArchive\(definition\.id\)/, "each folder must open its filtered collection");
+    assert.match(folderHydration, /openArchive\(definition\.id\)/, "each folder must open its filtered collection");
     assert.doesNotMatch(folderHydration, /navigateToDetail/, "folders must not skip directly to an image detail");
-    assert.match(app, /archiveAll\.addEventListener[\s\S]*state\.archiveReady\) navigateToArchive\("all"\)/, "VIEW ALL must always clear the category filter");
+    assert.match(app, /archiveAll\.addEventListener\("click", \(\) => openArchive\("all"\)\)/, "VIEW ALL must always clear the category filter");
     assert.match(archiveNavigation, /navigateToArchive\(scope = "all"[\s\S]*syncCollectionScope\(scope\)/, "archive navigation must receive its scope explicitly");
     assert.match(views, /navigateToArchive\(scope, false, state\.page === "detail" && state\.detailSource === "collection"\)/, "archive deep links must preserve their decoded scope");
     assert.match(views, /collectionTitle\.textContent = category \? category\.label\.toUpperCase\(\) : "ALL IMAGES"/, "the collection heading must identify the active category");
@@ -199,7 +199,7 @@ describe("quick index navigation contract", () => {
     assert.match(app, /quickIndexContact[\s\S]*jumpToHomeScene\("contact"\)/, "the contact shortcut must use the scene-aware jump");
     assert.match(home, /targetProgress = scene === "products" \? 0\.22 : 0\.99/, "desktop shortcuts must land on readable held frames");
     assert.match(home, /mobileLayout\.matches \|\| reduceMotion\.matches[\s\S]*scrollIntoView/, "static layouts must jump to real content");
-    assert.match(home, /focusTarget = scene === "products" \? elements\.projectTitles\[0\] : elements\.systemsContactLinks\[0\]/, "static product jumps must focus visible content");
+    assert.match(home, /focusTarget = scene === "products"\s*\? \(singleProject \? elements\.systemsTitle : elements\.projectTitles\[0\]\)\s*:\s*elements\.systemsContactLinks\[0\]/, "static product jumps must focus visible content");
     assert.match(systemsCss, /\.project-sheet\s*\{[^}]*scroll-margin-top:\s*calc\(76px \+ env\(safe-area-inset-top\)\)/s, "static product jumps must clear the fixed header");
     assert.match(views, /quickIndex\.hidden = page !== "home"/, "the quick index must not compete with gallery navigation");
   });

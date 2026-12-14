@@ -36,6 +36,9 @@ describe("initial HTML identity", () => {
       assert.equal(document.querySelector("#homeLink").getAttribute("aria-label"), config.site.homeLabel);
       assert.deepEqual(JSON.parse(document.querySelector("#siteConfig").textContent), config);
       assert.doesNotMatch(document.querySelector("#stageIdentity").textContent, /Your Name|YOUR ROLE/);
+      assert.equal(document.querySelectorAll("[data-project-sheet]").length, config.projects.length);
+      assert.equal(document.querySelector("#systemsStory").dataset.projectCount, String(config.projects.length));
+      assert.equal(document.querySelector("#quickIndexProducts").textContent, config.systems.navLabel ?? "PRODUCTS");
       document.querySelectorAll("[data-project-sheet]").forEach((sheet, index) => {
         const project = config.projects[index];
         const image = sheet.querySelector("img");
@@ -45,7 +48,15 @@ describe("initial HTML identity", () => {
         assert.equal(Number(image.getAttribute("height")), project.image.height);
         assert.equal(sheet.querySelector(".project-visit").hasAttribute("hidden"), !project.link);
       });
-      if (profile === "custom fork") assert.doesNotMatch(html, /shanzoon/i);
+      if (profile === "custom fork") {
+        assert.equal(config.projects.length, 3);
+        assert.doesNotMatch(html, /shanzoon/i);
+      } else {
+        assert.deepEqual(config.projects.map(({ title }) => title), ["Loomicc"]);
+        assert.doesNotMatch(html, /灵境 AI 创作平台|漫剧有数|Project Two|Project Three/);
+        assert.equal(document.querySelectorAll(".folder-portal").length, 4);
+        assert.equal(document.querySelectorAll("#systemsContact a").length, 2);
+      }
     });
   }
 
@@ -102,7 +113,37 @@ describe("static production build", () => {
         } else assert.ok(!names.includes("radio"), "forks must not publish the owner radio");
         for (const privateFile of ["server.mjs", "node_modules", "scripts", ".env", ".wrangler", "package.json"]) assert.ok(!names.includes(privateFile));
         const assets = await readdir(path.join(output, "assets"));
-        assert.ok(assets.every((file) => file.endsWith(".svg")), "unreferenced local source PNGs must not be published");
+        const featureAssets = config.archive.homeFeature
+          ? [config.archive.homeFeature.src, config.archive.homeFeature.smallSrc].map((asset) => path.basename(asset))
+          : [];
+        const projectAssets = config.projects
+          .map(({ image }) => image.src)
+          .filter((src) => src.startsWith("/assets/"))
+          .map((src) => path.basename(src));
+        assert.ok(assets.every((file) => file.endsWith(".svg") || featureAssets.includes(file) || projectAssets.includes(file)), "only configured public art may be published");
+        if (config.projects.some(({ link }) => link?.href === "/loomicc.html")) {
+          const { document: casePage } = parseHTML(await readFile(path.join(output, "loomicc.html"), "utf8"));
+          const screenshot = casePage.querySelector(".board img").getAttribute("src");
+          assert.equal(screenshot, config.projects.find(({ link }) => link?.href === "/loomicc.html").image.src);
+          assert.ok((await readFile(path.join(output, screenshot.slice(1)))).length > 0);
+        }
+        assert.equal(document.querySelectorAll('link[rel="stylesheet"]').length, 1);
+        assert.match(document.querySelector('link[rel="stylesheet"]').getAttribute("href"), /^\/home-[a-f0-9]{12}\.css$/);
+        const script = document.querySelector('script[type="module"]').getAttribute("src");
+        assert.match(script, /^\/boot-[a-f0-9]{12}\.js$/);
+        const js = await readFile(path.join(output, script.slice(1)), "utf8");
+        assert.match(js, /import\("\.\/holographic\/gallery\.js"\)/, "3D code must not enter the startup bundle");
+        if (config.archive.homeFeature) {
+          const hero = document.querySelector("#dailyImage");
+          assert.equal(hero.getAttribute("fetchpriority"), "high");
+          assert.match(hero.getAttribute("srcset"), /560w.*960w/);
+          assert.ok(hero.classList.contains("is-active"));
+          assert.ok(featureAssets.every((file) => assets.includes(file)));
+          const caseLink = document.querySelector(".project-visit");
+          assert.equal(caseLink.getAttribute("target"), null, "internal case study should open in the same tab");
+          assert.equal(caseLink.getAttribute("href"), "/loomicc.html");
+          assert.match(await readFile(path.join(output, "loomicc.html"), "utf8"), /当前状态：个人自用原型/);
+        } else assert.ok(!names.includes("loomicc.html"), "owner-specific case must not be shipped to default template");
         if (config.holographic) {
           for (const name of ["gallery.js", "card-scene.js", "css-card.js", "shaders.js", "vendor.js", "credits.html", "LICENSE-RuiC.txt", "LICENSE-three.txt"]) {
             await readFile(path.join(output, "holographic", name));

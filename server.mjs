@@ -29,6 +29,7 @@ const mimeTypes = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".svg": "image/svg+xml",
   ".glb": "model/gltf-binary",
   ".txt": "text/plain; charset=utf-8",
@@ -186,6 +187,11 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
+  if (url.pathname === "/loomicc.html") {
+    await serveFile(response, path.join(appRoot, "loomicc.html"));
+    return;
+  }
+
   if (url.pathname === "/api/archive") {
     try {
       send(response, 200, JSON.stringify(await getArchive()), "application/json; charset=utf-8");
@@ -240,6 +246,7 @@ const server = http.createServer(async (request, response) => {
     "/home.css": "home.css",
     "/systems.css": "systems.css",
     "/collection.css": "collection.css",
+    "/loomicc.css": "loomicc.css",
     "/detail.css": "detail.css",
     "/holographic.css": "holographic.css",
     "/holographic.js": "holographic.js",

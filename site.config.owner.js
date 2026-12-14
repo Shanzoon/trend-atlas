@@ -19,6 +19,12 @@ export const siteConfig = {
   },
   archive: {
     manifestPath: "/archive.json",
+    homeFeature: {
+      src: "/assets/shanzoon-home-feature.avif",
+      smallSrc: "/assets/shanzoon-home-feature-small.avif",
+      originalSrc: "https://media.shanzoon.com/01-Dreamscape/2026-08-11__niche-02.webp",
+      title: "Dreamscape 精选",
+    },
     legacyMediaOrigin: "https://media.shanzoon.art",
     title: "GENERATIVE ARCHIVE",
     introduction: ["探索生成式图像的边界，", "也决定哪些结果值得成为作品。"],
@@ -30,28 +36,17 @@ export const siteConfig = {
     ],
   },
   systems: {
-    title: "LIVE PRODUCTS",
-    introduction: ["从发现方向，", "到构建真正运行的产品。"],
+    title: "PERSONAL WORK",
+    navLabel: "LOOMICC",
+    introduction: ["做给自己用的工具，", "从日常创作里长出来。"],
   },
   holographic: true,
   projects: [
     {
-      title: "灵境 AI 创作平台",
-      summary: "把剧本拆成角色、场景和可复用的视觉资产。",
-      image: { src: "https://media.shanzoon.com/site-assets/project-lingjing-ai.webp", width: 1586, height: 992, alt: "灵境 AI 创作平台，展示剧本上传、素材创作、素材库与项目界面" },
-      link: { href: "https://animeworkbench.lingjingai.cn/sandbox", label: "访问灵境创作平台" },
-    },
-    {
-      title: "漫剧有数",
-      summary: "从平台数据中发现正在形成的内容方向。",
-      image: { src: "https://media.shanzoon.com/site-assets/project-drama-data.webp", width: 1672, height: 941, alt: "漫剧有数海外漫剧数据与 AI 内容洞察平台，展示 YouTube 长视频数据界面" },
-      link: { href: "https://manjuyoushu.com", label: "访问漫剧有数" },
-    },
-    {
       title: "Loomicc",
       summary: "把生图、筛选、提示词与视觉资产管理收进一个本地工作台。",
-      image: { src: "https://media.shanzoon.com/site-assets/project-loomicc-card-v2.webp", width: 1536, height: 1024, alt: "Loomicc 图片生成与视觉资产管理工作台，展示结构化提示词、图片资产库和生成元信息" },
-      availability: "LOCAL PROTOTYPE",
+      image: { src: "/assets/loomicc-workbench-v026.jpg", width: 1440, height: 940, alt: "Loomicc 实际工作台：左侧会话，中间是四张示例结果，底部输入框已恢复原提示词" },
+      link: { href: "/loomicc.html", label: "查看项目案例" },
     },
   ],
   contacts: [

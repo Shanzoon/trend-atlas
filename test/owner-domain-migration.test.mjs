@@ -35,7 +35,7 @@ it("uses the new media origin throughout the owner site and archive", () => {
   const mediaUrls = [
     ...siteConfig.site.preconnectOrigins,
     ...siteConfig.archive.categories.flatMap(({ cover, preview }) => [cover, preview]),
-    ...siteConfig.projects.map(({ image }) => image.src),
+    ...siteConfig.projects.map(({ image }) => image.src).filter((src) => !src.startsWith("/assets/")),
     ...allItems.map(({ src }) => src),
   ];
   assert.equal(newOrigin, "https://media.shanzoon.com");
