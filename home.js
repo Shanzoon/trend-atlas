@@ -322,8 +322,13 @@ export function jumpToHomeScene(scene) {
   }
 
   if (mobileLayout.matches || reduceMotion.matches) {
-    const target = scene === "products" ? elements.projectSheets[0] : elements.systemsContact;
-    const focusTarget = scene === "products" ? elements.projectTitles[0] : elements.systemsContactLinks[0];
+    const singleProject = elements.projectSheets.length === 1;
+    const target = scene === "products"
+      ? (singleProject ? elements.systemsStory : elements.projectSheets[0])
+      : elements.systemsContact;
+    const focusTarget = scene === "products"
+      ? (singleProject ? elements.systemsTitle : elements.projectTitles[0])
+      : elements.systemsContactLinks[0];
     target?.scrollIntoView({ behavior, block: scene === "products" ? "start" : "center" });
     focusAfterSceneJump(focusTarget, behavior);
     return;
