@@ -30,23 +30,12 @@ export const siteConfig = {
     ],
   },
   systems: {
-    title: "LIVE PRODUCTS",
-    introduction: ["从发现方向，", "到构建真正运行的产品。"],
+    title: "PERSONAL WORK",
+    navLabel: "LOOMICC",
+    introduction: ["做给自己用的工具，", "从日常创作里长出来。"],
   },
   holographic: true,
   projects: [
-    {
-      title: "灵境 AI 创作平台",
-      summary: "把剧本拆成角色、场景和可复用的视觉资产。",
-      image: { src: "https://media.shanzoon.com/site-assets/project-lingjing-ai.webp", width: 1586, height: 992, alt: "灵境 AI 创作平台，展示剧本上传、素材创作、素材库与项目界面" },
-      link: { href: "https://animeworkbench.lingjingai.cn/sandbox", label: "访问灵境创作平台" },
-    },
-    {
-      title: "漫剧有数",
-      summary: "从平台数据中发现正在形成的内容方向。",
-      image: { src: "https://media.shanzoon.com/site-assets/project-drama-data.webp", width: 1672, height: 941, alt: "漫剧有数海外漫剧数据与 AI 内容洞察平台，展示 YouTube 长视频数据界面" },
-      link: { href: "https://manjuyoushu.com", label: "访问漫剧有数" },
-    },
     {
       title: "Loomicc",
       summary: "把生图、筛选、提示词与视觉资产管理收进一个本地工作台。",

@@ -35,8 +35,10 @@ describe("site configuration", () => {
 
   it("reports structural mistakes with the field that needs attention", () => {
     const invalid = structuredClone(templateConfig);
-    invalid.projects = invalid.projects.slice(0, 2);
-    assert.throws(() => validateSiteConfig(invalid), /projects 必须保留 3 个项目/);
+    invalid.projects = [];
+    assert.throws(() => validateSiteConfig(invalid), /projects 必须包含 1–3 个项目/);
+    invalid.projects = [...templateConfig.projects, templateConfig.projects[0]];
+    assert.throws(() => validateSiteConfig(invalid), /projects 必须包含 1–3 个项目/);
   });
 
   it("rejects category ids that can escape an image root", () => {

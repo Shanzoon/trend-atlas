@@ -20,6 +20,7 @@ export function validateSiteConfig(config = siteConfig) {
   requireString(config.archive?.manifestPath, "archive.manifestPath");
   requireString(config.archive?.title, "archive.title");
   requireString(config.systems?.title, "systems.title");
+  if (config.systems.navLabel !== undefined) requireString(config.systems.navLabel, "systems.navLabel");
 
   for (const [path, lines] of [["hero.introduction", config.hero?.introduction], ["archive.introduction", config.archive?.introduction], ["systems.introduction", config.systems?.introduction]]) {
     if (!Array.isArray(lines) || lines.length !== 2) throw new Error(`${path} 必须包含两行文本`);
@@ -36,7 +37,9 @@ export function validateSiteConfig(config = siteConfig) {
     }
   });
 
-  if (!Array.isArray(config.projects) || config.projects.length !== 3) throw new Error("projects 必须保留 3 个项目");
+  if (!Array.isArray(config.projects) || config.projects.length < 1 || config.projects.length > 3) {
+    throw new Error("projects 必须包含 1–3 个项目");
+  }
   config.projects.forEach((project, index) => {
     requireString(project?.title, `projects[${index}].title`);
     requireString(project?.summary, `projects[${index}].summary`);
@@ -114,7 +117,10 @@ export function applySiteConfig(config = siteConfig, document = globalThis.docum
   document.querySelector("#dailyRefresh").setAttribute("aria-label", `随机换一张 ${dailyCategory.label} 图像`);
   document.querySelector(".daily-caption span:first-child").textContent = `${dailyCategory.label.toUpperCase()} PICK`;
   document.querySelector("#systemsTitle").textContent = config.systems.title;
-  document.querySelector("#quickIndexProducts").setAttribute("aria-label", `跳到 ${config.systems.title}`);
+  const projectNav = document.querySelector("#quickIndexProducts");
+  if (config.systems.navLabel) projectNav.textContent = config.systems.navLabel;
+  projectNav.setAttribute("aria-label", `跳到 ${config.systems.navLabel ?? config.systems.title}`);
+  document.querySelector("#systemsStory").dataset.projectCount = String(config.projects.length);
   setTwoLineCopy(document.querySelector("#systemsIntroduction"), config.systems.introduction);
 
   document.querySelectorAll(".folder-portal").forEach((button, index) => {
@@ -124,7 +130,11 @@ export function applySiteConfig(config = siteConfig, document = globalThis.docum
     button.querySelector(".folder-label").textContent = category.label.toUpperCase();
   });
 
-  document.querySelectorAll("[data-project-sheet]").forEach((sheet, index) => configureProject(sheet, config.projects[index]));
+  document.querySelectorAll("[data-project-sheet]").forEach((sheet, index) => {
+    const project = config.projects[index];
+    if (project) configureProject(sheet, project);
+    else sheet.remove();
+  });
   document.querySelectorAll("#systemsContact a").forEach((link, index) => {
     const contact = config.contacts[index];
     link.href = contact.href;

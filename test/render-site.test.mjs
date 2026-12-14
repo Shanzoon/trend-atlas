@@ -36,6 +36,9 @@ describe("initial HTML identity", () => {
       assert.equal(document.querySelector("#homeLink").getAttribute("aria-label"), config.site.homeLabel);
       assert.deepEqual(JSON.parse(document.querySelector("#siteConfig").textContent), config);
       assert.doesNotMatch(document.querySelector("#stageIdentity").textContent, /Your Name|YOUR ROLE/);
+      assert.equal(document.querySelectorAll("[data-project-sheet]").length, config.projects.length);
+      assert.equal(document.querySelector("#systemsStory").dataset.projectCount, String(config.projects.length));
+      assert.equal(document.querySelector("#quickIndexProducts").textContent, config.systems.navLabel ?? "PRODUCTS");
       document.querySelectorAll("[data-project-sheet]").forEach((sheet, index) => {
         const project = config.projects[index];
         const image = sheet.querySelector("img");
@@ -45,7 +48,15 @@ describe("initial HTML identity", () => {
         assert.equal(Number(image.getAttribute("height")), project.image.height);
         assert.equal(sheet.querySelector(".project-visit").hasAttribute("hidden"), !project.link);
       });
-      if (profile === "custom fork") assert.doesNotMatch(html, /shanzoon/i);
+      if (profile === "custom fork") {
+        assert.equal(config.projects.length, 3);
+        assert.doesNotMatch(html, /shanzoon/i);
+      } else {
+        assert.deepEqual(config.projects.map(({ title }) => title), ["Loomicc"]);
+        assert.doesNotMatch(html, /灵境 AI 创作平台|漫剧有数|Project Two|Project Three/);
+        assert.equal(document.querySelectorAll(".folder-portal").length, 4);
+        assert.equal(document.querySelectorAll("#systemsContact a").length, 2);
+      }
     });
   }
 

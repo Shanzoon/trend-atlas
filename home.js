@@ -14,11 +14,10 @@ function measureMotionLayout() {
   const storyDistance = Math.max(1, elements.story.offsetHeight - innerHeight);
   const holdDistance = innerHeight * 0.35;
   const holographicHold = elements.holoGallery.hidden ? 0 : innerHeight * 1.8;
-  const systemsHoldDistances = [
-    [0.30, innerHeight * 0.30],
-    [0.61, innerHeight * 0.30],
-    [0.89, innerHeight * 0.20],
-  ];
+  const holdsByProject = [[0.30, 0.30], [0.61, 0.30], [0.89, 0.20]];
+  const systemsHoldDistances = holdsByProject
+    .slice(0, elements.projectSheets.length)
+    .map(([progress, distance]) => [progress, innerHeight * distance]);
   const systemsHoldDistance = systemsHoldDistances.reduce((total, [, distance]) => total + distance, 0);
   const archiveAnchorY = elements.stage.offsetTop
     + elements.stage.offsetHeight * (1 - ARCHIVE_STAGE_SCALE) / 2
@@ -138,7 +137,7 @@ function updateSystemsStory(staticStory, metrics, titleProgress = 0, handoffY = 
   elements.systemsBridge.style.filter = `blur(${lerp(5, 0, bridgeEntry).toFixed(2)}px)`;
   elements.systemsBridge.style.transform = `translateX(-50%) translateY(${(handoffY - deckTop - elements.systemsBridge.offsetTop).toFixed(1)}px)`;
 
-  const starts = systemsTimeline.projectStarts;
+  const starts = systemsTimeline.projectStarts.slice(0, elements.projectSheets.length);
   elements.projectSheets.forEach((sheet, index) => {
     const entryDuration = 0.12;
     const timelineEntry = smoothstep(starts[index], starts[index] + entryDuration, progress);

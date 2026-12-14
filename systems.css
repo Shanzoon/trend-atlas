@@ -75,6 +75,15 @@
     min-height: calc(2800px + 80dvh);
     pointer-events: none;
   }
+  /* One project needs one scroll beat, not three empty stacking beats. */
+  .motion-ready .systems-story[data-project-count="1"] {
+    height: 230dvh;
+    min-height: calc(420px + 100dvh);
+  }
+  .motion-ready .systems-story[data-project-count="2"] {
+    height: 370dvh;
+    min-height: calc(1650px + 80dvh);
+  }
   .motion-ready .systems-deck {
     position: sticky;
     top: 0;
