@@ -178,9 +178,9 @@ describe("archive navigation contract", () => {
     const folderHydration = views.slice(views.indexOf("export function hydrateFolderCovers"), views.indexOf("export function renderDailyItem"));
     const archiveNavigation = views.slice(views.indexOf("export function navigateToArchive"), views.indexOf("function navigateToDetail"));
 
-    assert.match(folderHydration, /navigateToArchive\(definition\.id\)/, "each folder must open its filtered collection");
+    assert.match(folderHydration, /openArchive\(definition\.id\)/, "each folder must open its filtered collection");
     assert.doesNotMatch(folderHydration, /navigateToDetail/, "folders must not skip directly to an image detail");
-    assert.match(app, /archiveAll\.addEventListener[\s\S]*state\.archiveReady\) navigateToArchive\("all"\)/, "VIEW ALL must always clear the category filter");
+    assert.match(app, /archiveAll\.addEventListener\("click", \(\) => openArchive\("all"\)\)/, "VIEW ALL must always clear the category filter");
     assert.match(archiveNavigation, /navigateToArchive\(scope = "all"[\s\S]*syncCollectionScope\(scope\)/, "archive navigation must receive its scope explicitly");
     assert.match(views, /navigateToArchive\(scope, false, state\.page === "detail" && state\.detailSource === "collection"\)/, "archive deep links must preserve their decoded scope");
     assert.match(views, /collectionTitle\.textContent = category \? category\.label\.toUpperCase\(\) : "ALL IMAGES"/, "the collection heading must identify the active category");

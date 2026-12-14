@@ -19,6 +19,11 @@ export function validateSiteConfig(config = siteConfig) {
   ["kicker", "name", "role"].forEach((key) => requireString(config.hero?.[key], `hero.${key}`));
   requireString(config.archive?.manifestPath, "archive.manifestPath");
   requireString(config.archive?.title, "archive.title");
+  if (config.archive.homeFeature) {
+    for (const key of ["src", "smallSrc", "originalSrc", "title"]) {
+      requireString(config.archive.homeFeature[key], `archive.homeFeature.${key}`);
+    }
+  }
   requireString(config.systems?.title, "systems.title");
   if (config.systems.navLabel !== undefined) requireString(config.systems.navLabel, "systems.navLabel");
 
@@ -81,6 +86,10 @@ function configureProject(sheet, project) {
   availability.hidden = Boolean(project.link);
   if (project.link) {
     link.href = project.link.href;
+    if (project.link.href.startsWith("/") && !project.link.href.startsWith("//")) {
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+    }
     link.firstChild.textContent = `${project.link.label} `;
   } else {
     availability.textContent = project.availability;
@@ -113,6 +122,16 @@ export function applySiteConfig(config = siteConfig, document = globalThis.docum
   document.querySelector("#archiveIdentity").textContent = config.archive.title;
   setTwoLineCopy(document.querySelector("#archiveIntroduction"), config.archive.introduction);
   const dailyCategory = config.archive.categories[0];
+  if (config.archive.homeFeature) {
+    const { src, smallSrc } = config.archive.homeFeature;
+    const image = document.querySelector("#dailyImage");
+    image.setAttribute("sizes", "(max-width: 760px) calc(100vw - 40px), 48vw");
+    image.setAttribute("srcset", `${smallSrc} 560w, ${src} 960w`);
+    image.setAttribute("src", src);
+    image.setAttribute("fetchpriority", "high");
+    image.classList.add("is-active");
+    document.querySelector("#homeStatus").textContent = "";
+  }
   document.querySelector("#dailyImageWrap").setAttribute("aria-label", `当前 ${dailyCategory.label} 精选，点击换一张`);
   document.querySelector("#dailyRefresh").setAttribute("aria-label", `随机换一张 ${dailyCategory.label} 图像`);
   document.querySelector(".daily-caption span:first-child").textContent = `${dailyCategory.label.toUpperCase()} PICK`;

@@ -106,7 +106,27 @@ describe("static production build", () => {
         const names = await readdir(output);
         for (const privateFile of ["server.mjs", "node_modules", "scripts", ".env", ".wrangler", "package.json"]) assert.ok(!names.includes(privateFile));
         const assets = await readdir(path.join(output, "assets"));
-        assert.ok(assets.every((file) => file.endsWith(".svg")), "unreferenced local source PNGs must not be published");
+        const featureAssets = config.archive.homeFeature
+          ? [config.archive.homeFeature.src, config.archive.homeFeature.smallSrc].map((asset) => path.basename(asset))
+          : [];
+        assert.ok(assets.every((file) => file.endsWith(".svg") || featureAssets.includes(file)), "only configured first-screen art may be published");
+        assert.equal(document.querySelectorAll('link[rel="stylesheet"]').length, 1);
+        assert.match(document.querySelector('link[rel="stylesheet"]').getAttribute("href"), /^\/home-[a-f0-9]{12}\.css$/);
+        const script = document.querySelector('script[type="module"]').getAttribute("src");
+        assert.match(script, /^\/boot-[a-f0-9]{12}\.js$/);
+        const js = await readFile(path.join(output, script.slice(1)), "utf8");
+        assert.match(js, /import\("\.\/holographic\/gallery\.js"\)/, "3D code must not enter the startup bundle");
+        if (config.archive.homeFeature) {
+          const hero = document.querySelector("#dailyImage");
+          assert.equal(hero.getAttribute("fetchpriority"), "high");
+          assert.match(hero.getAttribute("srcset"), /560w.*960w/);
+          assert.ok(hero.classList.contains("is-active"));
+          assert.ok(featureAssets.every((file) => assets.includes(file)));
+          const caseLink = document.querySelector(".project-visit");
+          assert.equal(caseLink.getAttribute("target"), null, "internal case study should open in the same tab");
+          assert.equal(caseLink.getAttribute("href"), "/loomicc.html");
+          assert.match(await readFile(path.join(output, "loomicc.html"), "utf8"), /当前状态：个人自用原型/);
+        } else assert.ok(!names.includes("loomicc.html"), "owner-specific case must not be shipped to default template");
         if (config.holographic) {
           for (const name of ["gallery.js", "card-scene.js", "css-card.js", "shaders.js", "vendor.js", "credits.html", "LICENSE-RuiC.txt", "LICENSE-three.txt"]) {
             await readFile(path.join(output, "holographic", name));

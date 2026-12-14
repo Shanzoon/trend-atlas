@@ -101,6 +101,8 @@ function cancelImageLoad(image, clearSource = false) {
   imageLoadControllers.get(image)?.abort();
   imageLoadControllers.delete(image);
   if (clearSource) {
+    image.removeAttribute("srcset");
+    image.removeAttribute("sizes");
     image.removeAttribute("src");
     image.removeAttribute("width");
     image.removeAttribute("height");
@@ -111,6 +113,8 @@ function cancelImageLoad(image, clearSource = false) {
 function releaseInactiveLayer(image, isActive, delay) {
   setTimeout(() => {
     if (isActive() || imageLoadControllers.has(image)) return;
+    image.removeAttribute("srcset");
+    image.removeAttribute("sizes");
     image.removeAttribute("src");
     image.removeAttribute("width");
     image.removeAttribute("height");
@@ -149,6 +153,8 @@ function loadAndDecodeImage(image, item, priority = "auto") {
     controller.signal.addEventListener("abort", onAbort, { once: true });
     image.addEventListener("load", onLoad, { once: true, signal: controller.signal });
     image.addEventListener("error", onError, { once: true, signal: controller.signal });
+    image.removeAttribute("srcset");
+    image.removeAttribute("sizes");
     image.src = item.src;
     if (image.complete) queueMicrotask(() => (image.naturalWidth ? onLoad() : onError()));
   });
@@ -222,9 +228,9 @@ function selectDailyItem() {
 function nextDailyItem() {
   const candidates = itemsForScope(dailyCategoryId);
   if (!candidates.length) return null;
-  if (candidates.length === 1) return state.dailyItem || candidates[0];
+  if (candidates.length === 1) return candidates[0];
   if (!dailyDeck.length) {
-    dailyDeck = shuffle(candidates.filter((item) => item !== state.dailyItem && item !== dailyPendingItem));
+    dailyDeck = shuffle(candidates.filter((item) => item.src !== state.dailyItem?.src && item !== dailyPendingItem));
   }
   return dailyDeck.pop();
 }
@@ -235,7 +241,7 @@ function preloadNextDailyItem() {
     setAdjacentPreloads([]);
     return;
   }
-  if (!dailyDeck.length) dailyDeck = shuffle(candidates.filter((item) => item !== state.dailyItem));
+  if (!dailyDeck.length) dailyDeck = shuffle(candidates.filter((item) => item.src !== state.dailyItem?.src));
   setAdjacentPreloads([dailyDeck.at(-1)], MAX_DAILY_PREFETCHES);
 }
 
@@ -405,7 +411,7 @@ function restoreScroll(top) {
   requestAnimationFrame(() => window.scrollTo({ top, left: 0, behavior: "auto" }));
 }
 
-export function hydrateFolderCovers() {
+export function hydrateFolderCovers(openArchive) {
   elements.portalButtons.forEach((button) => {
     const definition = categoryFor(button.dataset.category);
     const imageLayer = button.querySelector(".folder-image");
@@ -413,7 +419,7 @@ export function hydrateFolderCovers() {
     imageLayer.classList.add("is-preview-main");
     image.alt = "";
     image.decoding = "async";
-    button.addEventListener("click", () => navigateToArchive(definition.id));
+    button.addEventListener("click", () => openArchive(definition.id));
   });
 }
 
@@ -435,7 +441,7 @@ export function renderDailyItem() {
 
 export function switchDailyItem() {
   const item = nextDailyItem();
-  if (!item || item === state.dailyItem) return;
+  if (!item || item.src === state.dailyItem?.src) return;
   requestDailyItem(item);
 }
 

@@ -38,8 +38,10 @@ function measureMotionLayout() {
 }
 
 function hydrateFolderPreviews() {
-  if (!state.archiveReady || state.folderPreviewsHydrated) return;
-  state.folderPreviewsHydrated = true;
+  if ((!state.archiveReady && !state.archiveOnDemand) || state.folderPreviewsHydrated
+      || (state.folderCoversHydrated && !state.archiveReady)) return;
+  state.folderCoversHydrated = true;
+  state.folderPreviewsHydrated = state.archiveReady;
   elements.portalButtons.forEach((button) => {
     const definition = categoryFor(button.dataset.category);
     const categoryItems = itemsForScope(definition.id);
@@ -190,15 +192,16 @@ function updateStory() {
   if (state.page !== "home") return;
 
   const staticStory = mobileLayout.matches || reduceMotion.matches;
-  const archiveActionReady = state.archiveReady || state.archiveLoadState === "error";
+  const archiveCanOpen = state.archiveOnDemand || state.archiveReady;
+  const archiveActionReady = archiveCanOpen || state.archiveLoadState === "error";
 
   if (staticStory) {
     if (!state.folderPreviewsHydrated && scrollY - elements.story.offsetTop > innerHeight * 0.42) hydrateFolderPreviews();
     if (state.staticMotionApplied) return;
     updateSystemsStory(true);
     elements.stage.style.setProperty("--stage-scale", "1");
-    elements.portalButtons.forEach((button) => setButtonInteractive(button, state.archiveReady));
-    elements.portals.classList.toggle("is-ready", state.archiveReady);
+    elements.portalButtons.forEach((button) => setButtonInteractive(button, archiveCanOpen));
+    elements.portals.classList.toggle("is-ready", archiveCanOpen);
     setButtonInteractive(elements.archiveAll, archiveActionReady);
     elements.archiveAll.classList.toggle("is-ready", archiveActionReady);
     state.staticMotionApplied = true;
@@ -221,7 +224,7 @@ function updateStory() {
   const bridgeFinalViewportY = elements.systemsBridge.offsetTop;
   const handoffY = lerp(metrics.archiveTitleAnchorY, bridgeFinalViewportY, titleProgress);
   updateSystemsStory(false, metrics, titleProgress, handoffY);
-  if (state.archiveReady && progress > 0.24) hydrateFolderPreviews();
+  if (archiveCanOpen && progress > 0.24 && progress < 0.94) hydrateFolderPreviews();
 
   const gather = smoothstep(...archiveTimeline.gather, progress);
   const folders = smoothstep(...archiveTimeline.folders, progress);
@@ -258,7 +261,7 @@ function updateStory() {
   elements.portalButtons.forEach((button, index) => {
     const local = smoothstep(0.08 * index, 0.6 + 0.07 * index, folders);
     const compositeOpacity = folderOpacity * local;
-    const interactive = state.archiveReady && interactiveOpacity * local > 0.3;
+    const interactive = archiveCanOpen && interactiveOpacity * local > 0.3;
     const gatheredCenter = metrics.portalsWidth * (0.5 + gatheredOffsets[index]);
     const gatherX = (gatheredCenter - metrics.portalOffsets[index]) * handoff;
     const gatherY = lerp(0, -52, handoff);

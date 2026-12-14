@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { build, transform } from "esbuild";
 import { cp, mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +28,30 @@ export async function buildSite(config = siteConfig, outputDir = path.join(appRo
     || outputDir.startsWith(appRoot)
     || appRoot.startsWith(`${outputDir}${path.sep}`)
   )) throw new Error("Build output must not overwrite source files");
-  const html = renderSiteHtml(await readFile(path.join(appRoot, "brand.html"), "utf8"), config);
+  const fingerprint = (contents) => createHash("sha256").update(contents).digest("hex").slice(0, 12);
+  const template = await readFile(path.join(appRoot, "brand.html"), "utf8");
+  const styleTags = [...template.matchAll(/<link rel="stylesheet" href="\/(.*?)(?:\?[^"]*)?" \/>/g)];
+  const css = (await transform((await Promise.all(styleTags.map(([, file]) => readFile(path.join(appRoot, file), "utf8")))).join("\n"), { loader: "css", minify: true, legalComments: "none" })).code;
+  const cssName = `home-${fingerprint(css)}.css`;
+  const built = await build({
+    absWorkingDir: appRoot,
+    entryPoints: ["app.js"],
+    bundle: true,
+    minify: true,
+    legalComments: "eof",
+    format: "esm",
+    target: "es2022",
+    external: ["./holographic/gallery.js"],
+    write: false,
+  });
+  const js = built.outputFiles[0].text;
+  const jsName = `boot-${fingerprint(js)}.js`;
+  let bundledTemplate = template;
+  styleTags.forEach(([tag], i) => {
+    bundledTemplate = bundledTemplate.replace(tag, i === 0 ? `<link rel="stylesheet" href="/${cssName}" />` : "");
+  });
+  bundledTemplate = bundledTemplate.replace(/src="\/app\.js[^"]*"/, `src="/${jsName}"`);
+  const html = renderSiteHtml(bundledTemplate, config);
   const files = new Set((await readdir(appRoot)).filter((file) => /\.(js|css)$/.test(file)));
   files.add("_headers");
   if (config.holographic === true) {
@@ -45,6 +70,11 @@ export async function buildSite(config = siteConfig, outputDir = path.join(appRo
   }
 
   const references = [config.site.logo, config.site.favicon];
+  const homeFeature = config.archive.homeFeature;
+  if (homeFeature) references.push(homeFeature.src, homeFeature.smallSrc);
+  if (config.projects.some((item) => item.link?.href === "/loomicc.html")) {
+    files.add("loomicc.html");
+  }
   for (const category of config.archive.categories) references.push(category.cover, category.preview);
   for (const project of config.projects) references.push(project.image.src);
   const manifestPath = localResource(config.archive.manifestPath);
@@ -74,6 +104,8 @@ export async function buildSite(config = siteConfig, outputDir = path.join(appRo
     await mkdir(path.dirname(destination), { recursive: true });
     await cp(path.join(appRoot, file), destination);
   }
+  await writeFile(path.join(outputDir, cssName), css);
+  await writeFile(path.join(outputDir, jsName), js);
   await writeFile(path.join(outputDir, "index.html"), html);
   await writeFile(path.join(outputDir, "brand.html"), html);
   return outputDir;

@@ -19,6 +19,12 @@ export const siteConfig = {
   },
   archive: {
     manifestPath: "/archive.json",
+    homeFeature: {
+      src: "/assets/shanzoon-home-feature.avif",
+      smallSrc: "/assets/shanzoon-home-feature-small.avif",
+      originalSrc: "https://media.shanzoon.com/01-Dreamscape/2026-08-11__niche-02.webp",
+      title: "Dreamscape 精选",
+    },
     legacyMediaOrigin: "https://media.shanzoon.art",
     title: "GENERATIVE ARCHIVE",
     introduction: ["探索生成式图像的边界，", "也决定哪些结果值得成为作品。"],
@@ -40,7 +46,7 @@ export const siteConfig = {
       title: "Loomicc",
       summary: "把生图、筛选、提示词与视觉资产管理收进一个本地工作台。",
       image: { src: "https://media.shanzoon.com/site-assets/project-loomicc-card-v2.webp", width: 1536, height: 1024, alt: "Loomicc 图片生成与视觉资产管理工作台，展示结构化提示词、图片资产库和生成元信息" },
-      availability: "LOCAL PROTOTYPE",
+      link: { href: "/loomicc.html", label: "查看项目案例" },
     },
   ],
   contacts: [

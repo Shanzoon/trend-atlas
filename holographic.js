@@ -61,9 +61,10 @@ export function initHolographic() {
   orderChapters();
   staticLayout.addEventListener("change", orderChapters);
   new IntersectionObserver(([entry]) => {
-    staticVisible = entry.isIntersecting;
+    // A heading peeking into a short viewport should not start the WebGL renderer.
+    staticVisible = entry.isIntersecting && entry.intersectionRatio >= 0.12;
     updateActivity();
-  }, { threshold: 0 }).observe(gallery);
+  }, { threshold: 0.12 }).observe(gallery.querySelector("#holoDeck"));
   new MutationObserver(updateActivity).observe(document.body, { attributes: true, attributeFilter: ["data-page"] });
   document.addEventListener("visibilitychange", updateActivity);
   staticLayout.addEventListener("change", updateActivity);

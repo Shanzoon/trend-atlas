@@ -16,6 +16,7 @@
     "build:owner": "SITE_PROFILE=owner node scripts/build-site.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.1",
     "linkedom": "0.18.13",
     "sharp": "0.35.4",
     "thumbhash": "0.1.1",
